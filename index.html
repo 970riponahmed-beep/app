@@ -1,1 +1,590 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>জীবনের আলো - ফ্রি ইসলামিক ভিডিও স্টুডিও</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif; }
+    body {
+      margin: 0; padding: 12px; background: #0b2219; color: #f4f7f5;
+      max-width: 540px; margin-inline: auto; padding-bottom: 50px;
+    }
+    .header {
+      text-align: center; background: linear-gradient(135deg, #0f5132, #198754);
+      padding: 16px 12px; border-radius: 16px; border: 2px solid #d4af37;
+      margin-bottom: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    .header h1 { margin: 0; font-size: 22px; color: #ffd700; }
+    .header p { margin: 6px 0 0; font-size: 14px; color: #e2f5ea; }
+    .card {
+      background: #132e23; border: 1px solid #265943; border-radius: 16px;
+      padding: 14px; margin-bottom: 14px;
+    }
+    .step-title {
+      font-size: 17px; font-weight: bold; color: #ffd700; margin: 0 0 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button, .file-label {
+      border: none; border-radius: 12px; padding: 12px 10px; font-size: 15px;
+      font-weight: bold; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 6px; text-align: center; transition: 0.15s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-green { background: #198754; color: #fff; }
+    .btn-gold { background: #d4af37; color: #111; }
+    .btn-blue { background: #0d6efd; color: #fff; }
+    .btn-red { background: #dc3545; color: #fff; }
+    .btn-dark { background: #1e4635; color: #e9f5ee; border: 1px solid #35755a; }
+    .btn-full { width: 100%; margin-top: 8px; padding: 14px; font-size: 17px; }
+    input[type="file"] { display: none; }
+    input[type="text"], textarea {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #35755a;
+      background: #0b2219; color: #fff; font-size: 15px; margin-top: 6px;
+    }
+    textarea { min-height: 110px; line-height: 1.5; }
+    .thumbs { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; }
+    .thumb-wrap { position: relative; flex: 0 0 auto; }
+    .thumbs img {
+      width: 72px; height: 96px; object-fit: cover; border-radius: 10px;
+      border: 2px solid #d4af37;
+    }
+    .del-btn {
+      position: absolute; top: -6px; right: -6px; background: #dc3545; color: #fff;
+      width: 24px; height: 24px; border-radius: 50%; padding: 0; font-size: 13px;
+    }
+    .status {
+      font-size: 14px; color: #ffe082; margin-top: 8px; text-align: center;
+      min-height: 20px; line-height: 1.4;
+    }
+    .canvas-box { display: flex; justify-content: center; margin-top: 10px; }
+    canvas {
+      background: #000; border-radius: 14px; border: 2px solid #d4af37;
+      max-width: 100%; max-height: 400px;
+    }
+    .topic-btn {
+      font-size: 14px; padding: 10px 8px; background: #1a4030; color: #fff;
+      border: 1px solid #2e6b51;
+    }
+    .topic-btn.active { background: #d4af37; color: #111; border-color: #fff; }
+    .download-box { display: none; margin-top: 10px; }
+    .tip-box {
+      background: #0e291e; border-left: 4px solid #ffd700; padding: 10px;
+      border-radius: 8px; font-size: 13px; color: #d8ebe1; margin-top: 8px; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🌙 জীবনের আলো স্টুডিও</h1>
+    <p>১০০% ফ্রি ইসলামিক শর্টস ও লং ভিডিও বানানোর অ্যাপ</p>
+  </div>
+
+  <div class="card">
+    <div class="step-title">১. চ্যানেলের নাম ও ভিডিও সাইজ</div>
+    <input type="text" id="channelName" value="জীবনের আলো" placeholder="চ্যানেলের নাম লিখুন" />
+    <div class="btn-grid" style="margin-top: 10px;">
+      <button class="btn-gold" id="btnShort" onclick="setSize('short')">📱 শর্ট ভিডিও (9:16)</button>
+      <button class="btn-dark" id="btnLong" onclick="setSize('long')">📺 লম্বা ভিডিও (16:9)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step-title">২. ইসলামিক কথা বাছাই ও শুনুন</div>
+    <div class="btn-grid" id="topicList"></div>
+    <textarea id="scriptBox" placeholder="এখানে কথাগুলো দেখাবে (প্রতি লাইনে একটি করে দৃশ্য হবে)..."></textarea>
+    <div class="btn-grid" style="margin-top: 8px;">
+      <button class="btn-blue" onclick="speakScript()">🔊 কথাগুলো শুনুন</button>
+      <button class="btn-dark" onclick="stopSpeak()">⏹️ থামান</button>
+    </div>
+    <button class="btn-green btn-full" onclick="voiceType()">🎤 মুখে বলে নতুন কথা যোগ করুন</button>
+    <div class="tip-box">টিপস: প্রতিটি লাইনের পর নতুন লাইন দিলে প্রতি লাইনে আলাদা দৃশ্য আসবে।</div>
+  </div>
+
+  <div class="card">
+    <div class="step-title">৩. ছবি নিন (গ্যালারি বা ফ্রি AI)</div>
+    <label class="file-label btn-gold btn-full" for="fileInput">📷 ফোনের গ্যালারি থেকে ছবি নিন</label>
+    <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFiles(event)" />
+
+    <div style="margin-top: 12px; font-size: 14px; color: #bfe3cf;">অথবা ১-ক্লিকে ফ্রি AI ছবি বানান (প্রতি ৪৫ সেকেন্ডে ১টি):</div>
+    <div class="btn-grid" style="margin-top: 8px;">
+      <button class="btn-dark" onclick="genAI('beautiful grand mosque at golden sunrise islamic peaceful cinematic')">🕌 সুন্দর মসজিদ</button>
+      <button class="btn-dark" onclick="genAI('muslim person praying on prayer mat warm morning sunlight peaceful')">🤲 নামাজের দৃশ্য</button>
+      <button class="btn-dark" onclick="genAI('peaceful green nature sunrise mountains river islamic calm sky')">🌅 ভোরের প্রকৃতি</button>
+      <button class="btn-dark" onclick="genAI('glowing crescent moon night stars desert peaceful islamic art')">🌙 চাঁদ ও রাত</button>
+    </div>
+
+    <div class="status" id="imgStatus">ছবি না নিলেও সমস্যা নেই—অ্যাপ নিজেই সুন্দর ব্যাকগ্রাউন্ড বানাবে!</div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+
+  <div class="card">
+    <div class="step-title">৪. ভিডিও বানান ও সেভ করুন</div>
+    <div class="canvas-box">
+      <canvas id="stage" width="540" height="960"></canvas>
+    </div>
+
+    <button class="btn-red btn-full" id="recVoiceBtn" onclick="startVideo(true)">🔴 নিজের কণ্ঠসহ ভিডিও বানান (সেরা)</button>
+    <button class="btn-green btn-full" id="recSilentBtn" onclick="startVideo(false)">🎬 কণ্ঠ ছাড়া ভিডিও বানান (পরে YouTube-এ কণ্ঠ দিন)</button>
+    <button class="btn-dark btn-full" id="stopBtn" style="display:none;" onclick="stopVideo()">⏹️ রেকর্ড শেষ করে ভিডিও সেভ করুন</button>
+
+    <div class="status" id="recStatus"></div>
+    <div class="download-box" id="downloadBox">
+      <a id="downloadLink" download="jiboner-alo-video.mp4" style="text-decoration:none;">
+        <button class="btn-gold btn-full">⬇️ ফোনে ভিডিও ডাউনলোড করুন</button>
+      </a>
+    </div>
+    <div class="tip-box">
+      <b>কীভাবে কাজ করবে:</b> লাল বাটনে চাপ দিলে মাইক্রোফোন চালু হয়ে ভিডিও চলতে শুরু করবে। কথা বলা শেষ হলে অথবা সব লেখা শেষ হলে ভিডিও নিজে থেকেই তৈরি হয়ে ডাউনলোড বাটন চলে আসবে!
+    </div>
+  </div>
+
+  <script>
+    const topics = [
+      {
+        title: "🤲 আল্লাহর ভরসা",
+        lines: [
+          "দুনিয়ার সব মানুষ যদি আপনাকে ভুলে যায়,",
+          "তবুও মনে রাখবেন আপনার রব আল্লাহ আপনাকে কখনো ভোলেন না।",
+          "যখন মন খুব খারাপ থাকে, ওজু করে জায়নামাজে বসুন।",
+          "আল্লাহকে মনের কথা বলুন, দেখবেন বুক হালকা হয়ে যাবে।"
+        ]
+      },
+      {
+        title: "🌅 সকালের দোয়া",
+        lines: [
+          "প্রতিদিন সকালে আল্লাহ আপনাকে একটা নতুন সুযোগ দেন।",
+          "গতকাল যা ভুল হয়েছে, আজ তা ঠিক করার সুযোগ।",
+          "সকালটা শুরু করুন বিসমিল্লাহ ও আলহামদুলিল্লাহ বলে।",
+          "নতুন দিন মানেই আল্লাহর নতুন রহমত।"
+        ]
+      },
+      {
+        title: "🕌 নামাজের শান্তি",
+        lines: [
+          "সারাদিন মোবাইলে অনেক সময় নষ্ট করি আমরা।",
+          "অথচ মাত্র পাঁচ মিনিটের নামাজেই রয়েছে আসল শান্তি।",
+          "নামাজ কখনো ছাড়বেন না, বিপদে নামাজই আপনাকে বাঁচাবে।",
+          "আজ থেকেই পাঁচ ওয়াক্ত নামাজ পড়ার নিয়ত করুন।"
+        ]
+      },
+      {
+        title: "❤️ মা-বাবার খেদমত",
+        lines: [
+          "যাদের ঘরে মা-বাবা বেঁচে আছেন, তারা অনেক ভাগ্যবান।",
+          "মা-বাবার মুখের দিকে ভালোবাসার নজরে তাকালেও সওয়াব হয়।",
+          "কখনো তাদের সাথে উঁচু গলায় কথা বলবেন না।",
+          "তাদের দোয়াই আপনার জীবন বদলে দিতে পারে।"
+        ]
+      },
+      {
+        title: "🌙 কষ্টের পর স্বস্তি",
+        lines: [
+          "জীবনে কঠিন সময় আসলে ভেঙে পড়বেন না।",
+          "আল্লাহ কুরআনে বলেছেন, নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে।",
+          "রাত যত গভীর হয়, ভোরের আলো তত কাছে আসে।",
+          "ধৈর্য ধরুন, আপনার জন্য সুন্দর ভবিষ্যৎ অপেক্ষা করছে।"
+        ]
+      },
+      {
+        title: "💧 তওবা ও ক্ষমা",
+        lines: [
+          "মানুষ মাত্রই ভুল করে, গুনাহ করে ফেলে।",
+          "কিন্তু সবচেয়ে ভালো মানুষ তারাই, যারা ভুলের পর ক্ষমা চায়।",
+          "আল্লাহ বলেছেন, আমার রহমত থেকে কখনো নিরাশ হয়ো না।",
+          "মন থেকে বলুন, হে আল্লাহ আমাকে ক্ষমা করে দিন।"
+        ]
+      },
+      {
+        title: "✨ ফজরের বরকত",
+        lines: [
+          "ভোরবেলা যে ঘুম থেকে উঠে ফজরের নামাজ পড়ে,",
+          "সারাদিন সে আল্লাহর বিশেষ নিরাপত্তায় থাকে।",
+          "ফজরের বাতাসে ও রিযিকে আল্লাহ অনেক বরকত রাখেন।",
+          "আগামীকাল ফজর থেকে নতুন জীবন শুরু করুন।"
+        ]
+      },
+      {
+        title: "🌿 ভালো কথা ও সাদাকা",
+        lines: [
+          "কারো সাথে সুন্দর করে হাসিমুখে কথা বলাও একটি সাদাকা।",
+          "কাউকে কষ্ট দিয়ে কখনো সুখ পাওয়া যায় না।",
+          "সাধ্যমতো অসহায় মানুষের পাশে দাঁড়ান।",
+          "আল্লাহ আপনার সম্পদে ও হায়াতে বরকত দেবেন।"
+        ]
+      }
+    ];
+
+    let mode = 'short';
+    let images = [];
+    let lastAiTime = 0;
+    let isRecording = false;
+    let mediaRecorder = null;
+    let chunks = [];
+    let animId = null;
+    let activeStream = null;
+    let recognition = null;
+
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+
+    const topicList = document.getElementById('topicList');
+    topics.forEach((t, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'topic-btn' + (idx === 0 ? ' active' : '');
+      btn.innerText = t.title;
+      btn.onclick = () => {
+        document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('scriptBox').value = t.lines.join('\n');
+        drawPreviewFrame(0, 0, 0.5);
+      };
+      topicList.appendChild(btn);
+    });
+    document.getElementById('scriptBox').value = topics[0].lines.join('\n');
+
+    function setSize(m) {
+      mode = m;
+      if (m === 'short') {
+        canvas.width = 540; canvas.height = 960;
+        document.getElementById('btnShort').className = 'btn-gold';
+        document.getElementById('btnLong').className = 'btn-dark';
+      } else {
+        canvas.width = 960; canvas.height = 540;
+        document.getElementById('btnShort').className = 'btn-dark';
+        document.getElementById('btnLong').className = 'btn-gold';
+      }
+      drawPreviewFrame(0, 0, 0.5);
+    }
+
+    function speakScript() {
+      stopSpeak();
+      const text = document.getElementById('scriptBox').value.trim();
+      if (!text || !('speechSynthesis' in window)) {
+        alert('দুঃখিত, আপনার ব্রাউজারে স্পিকার চালু করা যাচ্ছে না।');
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'bn-BD';
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeak() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function voiceType() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert('এখানে সরাসরি ভয়েস না নিলে, লেখার ঘরে চাপ দিয়ে আপনার ফোনের কিবোর্ডের মাইক্রোফোন দিয়ে কথা বলুন!');
+        return;
+      }
+      if (recognition) { try { recognition.stop(); } catch(e){} }
+      recognition = new SR();
+      recognition.lang = 'bn-BD';
+      recognition.interimResults = false;
+      recognition.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        const box = document.getElementById('scriptBox');
+        box.value = (box.value.trim() ? box.value.trim() + '\n' : '') + spoken;
+        drawPreviewFrame(0, 0, 0.5);
+      };
+      recognition.onerror = () => {
+        alert('মাইক্রোফোন চালু হয়নি। কিবোর্ডের মাইক্রোফোন ব্যবহার করে মুখে বলে লিখুন।');
+      };
+      recognition.start();
+    }
+
+    function handleFiles(e) {
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => addImage(ev.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addImage(src) {
+      const img = new Image();
+      img.onload = () => {
+        images.push({ src, img });
+        renderThumbs();
+        drawPreviewFrame(0, 0, 0.5);
+      };
+      img.src = src;
+    }
+
+    function renderThumbs() {
+      const wrap = document.getElementById('thumbs');
+      wrap.innerHTML = '';
+      images.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'thumb-wrap';
+        div.innerHTML = `<img src="${item.src}" /><button class="del-btn" onclick="removeImg(${i})">×</button>`;
+        wrap.appendChild(div);
+      });
+      document.getElementById('imgStatus').innerText = images.length
+        ? `মোট ${images.length}টি ছবি নেওয়া হয়েছে।`
+        : 'ছবি না নিলেও সমস্যা নেই—অ্যাপ নিজেই সুন্দর ব্যাকগ্রাউন্ড বানাবে!';
+    }
+
+    function removeImg(i) {
+      images.splice(i, 1);
+      renderThumbs();
+      drawPreviewFrame(0, 0, 0.5);
+    }
+
+    async function genAI(prompt) {
+      const now = Date.now();
+      const waitSec = Math.ceil((45000 - (now - lastAiTime)) / 1000);
+      if (lastAiTime && waitSec > 0) {
+        document.getElementById('imgStatus').innerText = `⏳ ফ্রি ছবি পেতে আরও ${waitSec} সেকেন্ড অপেক্ষা করুন...`;
+        return;
+      }
+      lastAiTime = now;
+      const status = document.getElementById('imgStatus');
+      status.innerText = '✨ ফ্রি AI ছবি তৈরি হচ্ছে, একটু অপেক্ষা করুন (১০-১৫ সেকেন্ড)...';
+
+      const w = mode === 'short' ? 540 : 768;
+      const h = mode === 'short' ? 768 : 432;
+      const seed = Math.floor(Math.random() * 99999);
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const reader = new FileReader();
+        reader.onload = () => {
+          addImage(reader.result);
+          status.innerText = '✅ নতুন AI ছবি যোগ হয়েছে!';
+        };
+        reader.readAsDataURL(blob);
+      } catch (err) {
+        status.innerText = '⚠️ ফ্রি AI সার্ভার এখন ব্যস্ত! দয়া করে "ফোনের গ্যালারি থেকে ছবি নিন" ব্যবহার করুন বা ৪৫ সেকেন্ড পর আবার চেষ্টা করুন।';
+      }
+    }
+
+    function drawFallbackBg(progress, slideIdx) {
+      const w = canvas.width, h = canvas.height;
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      const palettes = [
+        ['#062c1e', '#0f5132', '#1c3b2c'],
+        ['#091e3a', '#163d61', '#27496d'],
+        ['#1e1433', '#3b2459', '#1b263b']
+      ];
+      const p = palettes[slideIdx % palettes.length];
+      grad.addColorStop(0, p[0]);
+      grad.addColorStop(0.5, p[1]);
+      grad.addColorStop(1, p[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      for (let i = 0; i < 22; i++) {
+        const sx = ((i * 97 + slideIdx * 40) % w);
+        const sy = ((i * 137 + progress * 20) % (h * 0.65));
+        const alpha = 0.25 + 0.45 * Math.abs(Math.sin(progress * Math.PI * 2 + i));
+        ctx.fillStyle = `rgba(255, 223, 128, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3) + 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawImageCover(img, zoom) {
+      const w = canvas.width, h = canvas.height;
+      const ir = img.width / img.height;
+      const cr = w / h;
+      let dw, dh;
+      if (ir > cr) {
+        dh = h * zoom; dw = dh * ir;
+      } else {
+        dw = w * zoom; dh = dw / ir;
+      }
+      const dx = (w - dw) / 2;
+      const dy = (h - dh) / 2;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    }
+
+    function wrapLines(text, maxWidth) {
+      const words = text.split(' ');
+      let lines = [], cur = '';
+      for (let word of words) {
+        const test = cur ? cur + ' ' + word : word;
+        if (ctx.measureText(test).width > maxWidth && cur) {
+          lines.push(cur);
+          cur = word;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function drawPreviewFrame(slideIdx, nextIdx, progress) {
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (images.length > 0) {
+        const curImg = images[slideIdx % images.length].img;
+        const zoom = 1.0 + progress * 0.12;
+        drawImageCover(curImg, zoom);
+
+        if (progress > 0.8 && images.length > 1) {
+          ctx.save();
+          ctx.globalAlpha = (progress - 0.8) / 0.2;
+          drawImageCover(images[nextIdx % images.length].img, 1.0);
+          ctx.restore();
+        }
+      } else {
+        drawFallbackBg(progress, slideIdx);
+      }
+
+      const shade = ctx.createLinearGradient(0, h * 0.55, 0, h);
+      shade.addColorStop(0, 'rgba(0,0,0,0)');
+      shade.addColorStop(1, 'rgba(0,0,0,0.82)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, h * 0.55, w, h * 0.45);
+
+      const chName = document.getElementById('channelName').value.trim() || 'জীবনের আলো';
+      ctx.font = 'bold 20px sans-serif';
+      const badgeW = ctx.measureText(chName).width + 28;
+      ctx.fillStyle = 'rgba(11, 34, 25, 0.78)';
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(w - badgeW - 18, 18, badgeW, 38, 10);
+      } else {
+        ctx.rect(w - badgeW - 18, 18, badgeW, 38);
+      }
+      ctx.fill();
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#ffd700';
+      ctx.textAlign = 'center';
+      ctx.fillText(chName, w - badgeW / 2 - 18, 44);
+
+      const scriptLines = document.getElementById('scriptBox').value
+        .split('\n').map(s => s.trim()).filter(Boolean);
+      const line = scriptLines[slideIdx % (scriptLines.length || 1)] || '';
+      if (line) {
+        const fontSize = mode === 'short' ? 26 : 28;
+        ctx.font = `bold ${fontSize}px sans-serif`;
+        const wrapped = wrapLines(line, w - 60);
+        const lh = fontSize + 10;
+        const startY = h - 55 - (wrapped.length - 1) * lh;
+        ctx.textAlign = 'center';
+        wrapped.forEach((wl, idx) => {
+          const y = startY + idx * lh;
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+          ctx.strokeText(wl, w / 2, y);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(wl, w / 2, y);
+        });
+      }
+    }
+
+    async function startVideo(withMic) {
+      if (isRecording) return;
+      const scriptLines = document.getElementById('scriptBox').value
+        .split('\n').map(s => s.trim()).filter(Boolean);
+      const totalSlides = Math.max(scriptLines.length, images.length, 3);
+      const secPerSlide = 5;
+      const totalMs = totalSlides * secPerSlide * 1000;
+
+      document.getElementById('downloadBox').style.display = 'none';
+      const status = document.getElementById('recStatus');
+
+      let canvasStream = canvas.captureStream(30);
+      let combinedStream = canvasStream;
+      activeStream = null;
+
+      if (withMic) {
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const tracks = [...canvasStream.getVideoTracks(), ...activeStream.getAudioTracks()];
+          combinedStream = new MediaStream(tracks);
+          status.innerText = '🔴 মাইক্রোফোন চালু হয়েছে! এখন দেখে দেখে কথা বলুন...';
+        } catch (err) {
+          alert('এই ব্রাউজারে সরাসরি মাইক্রোফোন চালু হয়নি। সমস্যা নেই—এখন "কণ্ঠ ছাড়া ভিডিও বানান" দিয়ে ভিডিও তৈরি করে YouTube অ্যাপে নিজের কণ্ঠ দিন!');
+          return;
+        }
+      } else {
+        status.innerText = '🎬 ভিডিও তৈরি হচ্ছে, দয়া করে অপেক্ষা করুন...';
+      }
+
+      let mime = '';
+      const candidates = withMic
+        ? ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm']
+        : ['video/mp4', 'video/webm;codecs=vp8', 'video/webm'];
+      for (const c of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(c)) { mime = c; break; }
+      }
+
+      chunks = [];
+      try {
+        mediaRecorder = mime
+          ? new MediaRecorder(combinedStream, { mimeType: mime })
+          : new MediaRecorder(combinedStream);
+      } catch (e) {
+        mediaRecorder = new MediaRecorder(combinedStream);
+      }
+
+      mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const finalType = mime || 'video/webm';
+        const blob = new Blob(chunks, { type: finalType });
+        const url = URL.createObjectURL(blob);
+        const dl = document.getElementById('downloadLink');
+        dl.href = url;
+        dl.download = finalType.includes('mp4') ? 'jiboner-alo.mp4' : 'jiboner-alo.webm';
+        document.getElementById('downloadBox').style.display = 'block';
+        status.innerText = '✅ ভিডিও তৈরি হয়ে গেছে! নিচের সোনালি বাটনে চাপ দিয়ে ডাউনলোড করুন।';
+        if (activeStream) activeStream.getTracks().forEach(t => t.stop());
+      };
+
+      isRecording = true;
+      document.getElementById('recVoiceBtn').style.display = 'none';
+      document.getElementById('recSilentBtn').style.display = 'none';
+      document.getElementById('stopBtn').style.display = 'flex';
+
+      mediaRecorder.start(200);
+      const startTime = performance.now();
+
+      function loop(now) {
+        if (!isRecording) return;
+        const elapsed = now - startTime;
+        const slideIdx = Math.floor(elapsed / (secPerSlide * 1000));
+        const progress = (elapsed % (secPerSlide * 1000)) / (secPerSlide * 1000);
+
+        if (elapsed >= totalMs) {
+          stopVideo();
+          return;
+        }
+        drawPreviewFrame(slideIdx, slideIdx + 1, progress);
+        animId = requestAnimationFrame(loop);
+      }
+      animId = requestAnimationFrame(loop);
+    }
+
+    function stopVideo() {
+      if (!isRecording) return;
+      isRecording = false;
+      cancelAnimationFrame(animId);
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      document.getElementById('recVoiceBtn').style.display = 'flex';
+      document.getElementById('recSilentBtn').style.display = 'flex';
+      document.getElementById('stopBtn').style.display = 'none';
+    }
+
+    drawPreviewFrame(0, 0, 0.5);
+  </script>
+</body>
+</html>
